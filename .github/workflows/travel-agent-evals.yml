@@ -1,0 +1,55 @@
+name: Travel Agent Evals
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "travel-agent-evals/**"
+      - ".github/workflows/travel-agent-evals.yml"
+  pull_request:
+    paths:
+      - "travel-agent-evals/**"
+      - ".github/workflows/travel-agent-evals.yml"
+
+jobs:
+  run-evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: travel-agent-evals
+
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      AGENT_MODEL: ${{ vars.AGENT_MODEL || 'gpt-4.1-mini' }}
+      JUDGE_MODEL: ${{ vars.JUDGE_MODEL || 'gpt-4.1' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: travel-agent-evals/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run travel agent evals
+        run: python run_eval.py
+
+      - name: Upload eval reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: travel-agent-eval-reports
+          path: travel-agent-evals/reports/*.json
+          if-no-files-found: ignore
+          retention-days: 30
+

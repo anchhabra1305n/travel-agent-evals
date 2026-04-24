@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+reports/*.json
+travel-agent-evals/reports/*.json
+!reports/.gitkeep
+!travel-agent-evals/reports/.gitkeep

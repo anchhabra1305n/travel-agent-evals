@@ -21,7 +21,10 @@ python run_eval.py
 
 ## GitHub Actions
 
-The workflow at `.github/workflows/travel-agent-evals.yml` runs:
+The workflow at `.github/workflows/travel-agent-evals.yml` runs CI, executes evals,
+uploads JSON reports, and deploys a latest-results dashboard to GitHub Pages.
+
+It runs:
 
 - manually with `workflow_dispatch`
 - daily at `09:00 UTC`
@@ -42,3 +45,16 @@ JUDGE_MODEL=gpt-4.1
 ```
 
 Generated JSON reports are uploaded as workflow artifacts.
+
+## GitHub Pages Deployment
+
+The workflow publishes `site/index.html` to GitHub Pages after successful non-PR
+runs. To enable it:
+
+1. Open the GitHub repository settings.
+2. Go to `Pages`.
+3. Set `Build and deployment` to `GitHub Actions`.
+4. Save the setting.
+
+After the workflow runs, the deployment URL appears in the `Deploy report dashboard`
+job summary.
